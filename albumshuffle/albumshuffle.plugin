@@ -2,7 +2,8 @@
 Loader=python3
 Module=albumshuffle
 IAge=2
-Name=Continuous Album Shuffle
-Description=Random complete albums from the currently filtered music view, with a one-click shuffle button.
+Name=Continuous Album Shuffle (2.0 test4)
+Description=Playlist-free grouped shuffle with a native queue, resume, reshuffle and new shuffle.
 Authors=Community plugin draft
 Copyright=Copyright 2026
+Version=2.0-test4
