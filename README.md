@@ -1,47 +1,66 @@
-# Rhythmbox Album Shuffle — 2.0
+# Rhythmbox-Album-Shuffle
 
-Version 2.0 replaces generated playlists with a persistent native album shuffle queue while retaining grouped playback and independent resume bookmarks.
+This plugin adds **Continuous Album Shuffle** to Rhythmbox, playing complete albums in randomized order while preserving track order within each album.
 
-## Changes
+## Features
 
-- The toolbar button resumes the saved shuffle without switching the visible page; if no session exists, it starts a new shuffle from the selected Music or ordinary playlist. The sidebar and Tools menu inspect the queue independently.
-- Native Album Shuffle Queue under Library, opened from the sidebar or Tools → View Album Shuffle Queue.
-- Expandable albums with tracks in disc/track order; groups with blank album tags use containing folders if the existing preference is enabled.
-- The active album or track is highlighted using GTK theme colors. The full-folder-path option preserves expansion and queue order.
-- Resume Shuffle restores the saved track and position. Reshuffle randomizes the original membership. New Shuffle uses the last selected Music or regular playlist's current filtered view.
-- Double-click an upcoming album (or its track) to start its first remaining track, preserving the interrupted album's remaining tracks and the other albums' relative order. Double-click a played track to revisit history.
-- The source has its own native play order, not a generated Rhythmbox playlist. New cycles begin only after the full membership has played.
-- State is stored separately in `$XDG_STATE_HOME/rhythmbox-shuffle-state/album-queue-v2.json` (default: `~/.local/state/...`). The old playlist and legacy state files are left intact for rollback.
-- A consistent legacy single-cycle playlist and bookmark can be imported without rewriting the original. Incomplete or ambiguous legacy sessions are left intact rather than guessed. An explicit New Shuffle can create a new 2.0 session.
-- Explicit Resume works independently of Session Restore; automatic first-Play restoration with the separate Session Restore plugin requires the corresponding compatibility update, which is still awaiting live verification.
+- Adds a **Shuffle Albums** button next to Rhythmbox's shuffle button. Album shuffle can also be started using **Tools → Start / Reshuffle Albums**.
+- Each time an album shuffle is started or restarted, the album order is randomized.
+- Playback begins at the first track of a randomly selected album. Each album plays in disc and track order before the next album begins, regardless of the order displayed in the music library.
+- Albums do not repeat until all eligible groups have played; then another randomized sequence begins.
+- **Every eligible track from the current filtered selection is included in the generated playlist.** There is no arbitrary album or track-count limit.
+- For large music libraries, the playlist is populated incrementally to maintain Rhythmbox responsiveness. Playback can begin before playlist generation is complete.
+- The plugin respects the currently displayed library filters. For example, selecting Country includes only eligible tracks from that genre.
+- The current library view and filters are preserved while playing. The playing track is highlighted and scrolled into view when present in the selected view.
+- Starting a new shuffle replaces the previously generated playlist. **To preserve an existing playlist, rename it before reshuffling.**
+- The plugin saves shuffle-session information to support recovery across Rhythmbox restarts. Exact playback-position restoration is handled separately by the Session Restore plugin.
+
+## Shuffling Methodology
+
+Album Shuffle groups tracks primarily by the **Album** tag and uses **Album Artist** to distinguish albums with identical titles, such as *Greatest Hits*.
+
+If Album Artist is blank, tracks sharing the same Album title are grouped together regardless of their individual Artist tags or folder locations.
+
+### Blank or Unknown Album Tags
+
+Some collections deliberately leave the Album tag blank. Album Shuffle supports these tracks without modifying their metadata.
+
+Open **Preferences → Plugins → Album Shuffle → Preferences** to choose whether they participate:
+
+- **Include tracks with blank or Unknown Album tags (default):** Group these tracks by their containing folders and include them in the album shuffle. Each folder becomes a separate playback group.
+- **Exclude tracks with blank or Unknown Album tags:** Omit those tracks from the generated playlist.
+
+This preference also applies to Album tags reading `Unknown` or `Unknown Album`. The setting is saved between Rhythmbox sessions, and changes take effect on the **next reshuffle**, without changing the existing playlist.
 
 ## Installation
 
-Close Rhythmbox completely. Clone the repository and copy the entire plugin directory, not just the Python file:
+For a **user-level installation**, copy the `albumshuffle` plugin folder into:
 
-```sh
-git clone https://github.com/username227/Rhythmbox-Album-Shuffle.git album-shuffle
-mkdir -p ~/.local/share/rhythmbox/plugins/albumshuffle
-cp -a album-shuffle/albumshuffle/. ~/.local/share/rhythmbox/plugins/albumshuffle/
-```
+`~/.local/share/rhythmbox/plugins/`
 
-Restart Rhythmbox with the plugin enabled. Existing system packages and the legacy state are not replaced. Back up an existing user-level plugin directory before copying. To roll back, restore that directory or reinstall the previous 1.x version.
+For a **system-wide installation**, the location depends on your distribution:
 
-## Manual verification
+- **Arch Linux:** `/usr/lib/rhythmbox/plugins/`
+- **Debian/Ubuntu/Mint (x86_64):** `/usr/lib/x86_64-linux-gnu/rhythmbox/plugins/`
+- **Debian/Ubuntu/Mint (ARM64):** `/usr/lib/aarch64-linux-gnu/rhythmbox/plugins/`
 
-1. Open the queue from the Library sidebar and Tools. It must be a single native sidebar page.
-2. Filter Music to a small collection, start New Shuffle, inspect group and track order, change the Music filters, and confirm normal track endings and Next still advance through the original queue.
-3. Use Previous, double-click another album, and verify that no unplayed tracks are lost.
-4. Reshuffle the original membership; New Shuffle should instead reflect the new filters.
-5. Interrupt with normal Music, Track Shuffle and Folder Shuffle. Resume must restore the same track and time, and subsequent playback must follow the original sequence.
-6. Restart Rhythmbox; use Resume Shuffle, then test Session Restore's first Play separately.
-7. Try a large library, a temporarily unavailable NAS track, and a one-track collection. Verify the queue remains responsive and legacy state is preserved.
+For **Flatpak**, use:
 
-## Automated tests
+`~/.var/app/org.gnome.Rhythmbox3/data/rhythmbox/plugins/`
 
-```sh
-python -m compileall -q albumshuffle
-python -m unittest discover -s tests -v
-```
+Restart Rhythmbox, open **Preferences → Plugins**, and enable the plugin.
 
-The pure group engine is tested without GTK, including 40,000 tracks in a complete cycle. Native registration, playback transitions and real audio seek require a live Rhythmbox installation.
+## Full Plugins Collection
+Check out my additional Rhythmbox plugins:
+- [Album Artist Filter](https://github.com/username227/Rhythmbox-AlbumArtist-Filter) - filter songs by Album Artist instead of Artist
+- [Folder Shuffle](https://github.com/username227/Rhythmbox-Folder-Shuffle) - Shuffle by Folder
+- [Now Playing Sidebar](https://github.com/username227/Rhythmbox-Now-Playing-Sidebar) - Adds a visible Now Playing box to the left sidebar
+- [Session Restore](https://github.com/username227/Rhythmbox-Session-Restore) - Remembers the last song and playlist currently playing when Rhythmbox restarts
+
+## Full Disclosure
+
+I am not a developer and am not formally trained in computer programming. AI was used to assist in the writing of the code based on my specifications, testing, and feedback. I have tested various development versions on Arch Linux with Rhythmbox 3.5.1. I have not tested the plugin on other distributions. Reviews and improvements to the codebase, as well as additional feature requests, are welcome.
+
+### Please Note
+
+The plugin is Python-based. Issues affecting Python-based Rhythmbox plugins have broken them in the past for significant periods of time. Those upstream issues appear to have been resolved, but future changes to Rhythmbox or its dependencies, particularly the Python plugin loader, could break this plugin.
