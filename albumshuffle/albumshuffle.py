@@ -1,4 +1,4 @@
-"""Album Shuffle 2.0-test4: a native source, never a generated playlist."""
+"""Album Shuffle 2.0: a native source, never a generated playlist."""
 import json
 import logging
 import os
@@ -13,7 +13,7 @@ import cairo
 from gi.repository import GObject, Gio, GLib, Gtk, Gdk, GdkPixbuf, Peas, PeasGtk, RB
 
 LOG = logging.getLogger('rhythmbox-album-shuffle')
-VERSION = '2.0-test4'
+VERSION = '2.0'
 PLAYLIST_NAME = 'Continuous Album Shuffle'
 QUEUE_NAME = 'Album Shuffle Queue'
 CONFIG_FILE = os.path.join(GLib.get_user_config_dir(), 'rhythmbox', 'albumshuffle.json')
