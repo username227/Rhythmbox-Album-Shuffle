@@ -4,16 +4,15 @@ This plugin adds **Continuous Album Shuffle** to Rhythmbox, playing complete alb
 
 ## Features
 
-- Adds a **Shuffle Albums** button next to Rhythmbox's shuffle button. Album shuffle can also be started using **Tools → Start / Reshuffle Albums**.
-- Each time an album shuffle is started or restarted, the album order is randomized.
+- The **Shuffle Albums** toolbar button resumes a saved session, or starts one if none exists. Open **Album Shuffle Queue** in the sidebar or choose **Tools → View Album Shuffle Queue** to see it.
+- **New Shuffle** builds a fresh queue from the last selected Music view or regular playlist. **Reshuffle** randomizes the saved selection without picking up changes to the current filters.
 - Playback begins at the first track of a randomly selected album. Each album plays in disc and track order before the next album begins, regardless of the order displayed in the music library.
 - Albums do not repeat until all eligible groups have played; then another randomized sequence begins.
-- **Every eligible track from the current filtered selection is included in the generated playlist.** There is no arbitrary album or track-count limit.
-- For large music libraries, the playlist is populated incrementally to maintain Rhythmbox responsiveness. Playback can begin before playlist generation is complete.
+- **Every eligible track from the current filtered selection is included in the queue.** There is no arbitrary album or track-count limit.
 - The plugin respects the currently displayed library filters. For example, selecting Country includes only eligible tracks from that genre.
-- The current library view and filters are preserved while playing. The playing track is highlighted and scrolled into view when present in the selected view.
-- Starting a new shuffle replaces the previously generated playlist. **To preserve an existing playlist, rename it before reshuffling.**
-- The plugin saves shuffle-session information to support recovery across Rhythmbox restarts. Exact playback-position restoration is handled separately by the Session Restore plugin.
+- The current library view and filters are preserved while playing. The queue highlights the playing album and, when expanded, the playing track.
+- Shuffle 2.0 uses a dedicated queue instead of generating a playlist. Existing playlists are left intact.
+- The queue and playback position are saved across restarts. Select **Resume Shuffle** in the queue to pick up where you left off.
 
 ## Shuffling Methodology
 
@@ -28,9 +27,9 @@ Some collections deliberately leave the Album tag blank. Album Shuffle supports 
 Open **Preferences → Plugins → Album Shuffle → Preferences** to choose whether they participate:
 
 - **Include tracks with blank or Unknown Album tags (default):** Group these tracks by their containing folders and include them in the album shuffle. Each folder becomes a separate playback group.
-- **Exclude tracks with blank or Unknown Album tags:** Omit those tracks from the generated playlist.
+- **Exclude tracks with blank or Unknown Album tags:** Omit those tracks when starting a new shuffle.
 
-This preference also applies to Album tags reading `Unknown` or `Unknown Album`. The setting is saved between Rhythmbox sessions, and changes take effect on the **next reshuffle**, without changing the existing playlist.
+This preference also applies to Album tags reading `Unknown` or `Unknown Album`. The setting is saved between Rhythmbox sessions, and changes take effect on the next **New Shuffle**, without changing the saved queue.
 
 ## Installation
 
