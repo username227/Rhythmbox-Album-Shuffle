@@ -1,0 +1,74 @@
+name: Build Debian package
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-deb:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build Debian package
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          PACKAGE=rhythmbox-album-shuffle
+          VERSION=$(sed -n 's/^Version=//p' albumshuffle/albumshuffle.plugin)
+          ROOT=build-deb
+          OUTPUT="${PACKAGE}_${VERSION}-1_all.deb"
+
+          mkdir -p "$ROOT/DEBIAN"
+          mkdir -p "$ROOT/usr/lib/rhythmbox/plugins"
+          mkdir -p "$ROOT/usr/share/doc/$PACKAGE"
+
+          cp -r albumshuffle "$ROOT/usr/lib/rhythmbox/plugins/"
+          cp LICENSE "$ROOT/usr/share/doc/$PACKAGE/copyright"
+          cp README.md "$ROOT/usr/share/doc/$PACKAGE/"
+
+          cat > "$ROOT/DEBIAN/control" <<EOF
+          Package: $PACKAGE
+          Version: ${VERSION}-1
+          Section: sound
+          Priority: optional
+          Architecture: all
+          Depends: rhythmbox, rhythmbox-plugins, python3, python3-gi, python3-cairo, python3-gi-cairo, gir1.2-gtk-3.0, gir1.2-peas-1.0
+          Maintainer: username227
+          Homepage: https://github.com/username227/Rhythmbox-Album-Shuffle
+          Description: Continuous album shuffle plugin for Rhythmbox
+           Provides playlist-free album shuffle with a native queue,
+           resume, reshuffle and new shuffle controls.
+          EOF
+
+          find "$ROOT" -type d -exec chmod 0755 {} +
+          find "$ROOT" -type d -exec chmod g-s {} +
+          find "$ROOT" -type f -exec chmod 0644 {} +
+
+          dpkg-deb --root-owner-group -Zxz --build "$ROOT" "$OUTPUT"
+          dpkg-deb --info "$OUTPUT"
+          dpkg-deb --contents "$OUTPUT"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rhythmbox-album-shuffle-deb
+          path: "*.deb"
+          if-no-files-found: error
+
+      - name: Attach package to release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release upload "$RELEASE_TAG" ./*.deb
